@@ -1,3 +1,10 @@
+> [!WARNING]
+> **This provider is deprecated. New development has moved to the Jamf Platform Terraform Provider.**
+>
+> Please migrate to the [Jamf Platform Terraform Provider](https://registry.terraform.io/providers/jamf/jamfplatform/latest), which is built on the [Jamf Platform API](https://developer.jamf.com/platform-api/reference/getting-started-with-platform-api). While development work is now being targeted to the Platform provider, we plan to still update this provider with version bumps and security patches.
+>
+> We are aware that not all endpoints represented here are fully supported in the Platform API. For the time being, you can use both in tandem to cover off those areas. However, we urge caution here - please make sure you have tests and validation in place. As the methods used in this provider are moved to the Platform API, these methods might no longer function.
+
 Example TF for JSC
 
 ## Installation
