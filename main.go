@@ -97,31 +97,31 @@ func main() {
 					"jsc_admin":           admin.ResourceAdmin(),
 					"jsc_oktaidp":         idp.ResourceOktaIdp(),
 					"jsc_entra_idp":       entraidp.ResourceEntraIdp(),
-					"jsc_uemc":            uemc.ResourceUEMC(),
+					"jsc_uemc":            deprecate(uemc.ResourceUEMC(), "jamfplatform_security_cloud_uem_connect", "resource"),
 					"jsc_blockpage":       blockpages.ResourceBlockPage(),
-					"jsc_ztna":            ztna.Resourceztna(),
-					"jsc_ap":              activationprofiles.ResourceActivationProfile(),
-					"jsc_hostnamemapping": hostnamemapping.ResourceHostnameMapping(),
-					"jsc_pag_ztnaapp":     pagztnaapp.ResourcePAGZTNAApp(),
-					"jsc_access_policy":   ztnaapp.ResourceZTNAApp(),
+					"jsc_ztna":            deprecate(ztna.Resourceztna(), "jamfplatform_security_cloud_ztna_app", "resource"),
+					"jsc_ap":              deprecate(activationprofiles.ResourceActivationProfile(), "jamfplatform_security_cloud_activation_profile", "resource"),
+					"jsc_hostnamemapping": deprecate(hostnamemapping.ResourceHostnameMapping(), "jamfplatform_security_cloud_dns_hostname_mappings", "resource", "The replacement manages the tenant's entire set of mappings in one resource, so consolidate all jsc_hostnamemapping resources into a single instance."),
+					"jsc_pag_ztnaapp":     deprecate(pagztnaapp.ResourcePAGZTNAApp(), "jamfplatform_security_cloud_ztna_app", "resource"),
+					"jsc_access_policy":   deprecate(ztnaapp.ResourceZTNAApp(), "jamfplatform_security_cloud_ztna_app", "resource"),
 					"jsc_swiftconnect":    physicalaccess.ResourceSwiftConnect(),
 					"jsc_secure_policy":   securepolicy.ResourceSecurePolicy(),
 				},
 				// Define the datasources
 				DataSourcesMap: map[string]*schema.Resource{
-					"jsc_routes":              routes.DataSourceRoutes(),
-					"jsc_groupedgws":          groupedgws.DataSourceGroupedGWs(),
-					"jsc_pag_vpnroutes":       pagvpnroutes.DataSourcePAGVPNRoutes(),
-					"jsc_pag_apptemplates":    pagapptemplates.DataSourcePAGAppTemplates(),
-					"jsc_pag_ztnaapp":         pagztnaapp.DataSourcePAGZTNAApp(),
-					"jsc_categories":          categories.DataSourceCategories(),
-					"jsc_groups":              groups.DataSourceGroups(),
-					"jsc_hostnamemapping":     hostnamemapping.DataSourceHostnameMapping(),
-					"jsc_hostnamemappings":    hostnamemapping.DataSourceHostnameMappings(),
+					"jsc_routes":              deprecate(routes.DataSourceRoutes(), "jamfplatform_security_cloud_ztna_shared_gateways (or jamfplatform_security_cloud_ztna_gateways for dedicated gateways)", "data source"),
+					"jsc_groupedgws":          deprecate(groupedgws.DataSourceGroupedGWs(), "jamfplatform_security_cloud_ztna_grouped_gateways", "data source"),
+					"jsc_pag_vpnroutes":       deprecate(pagvpnroutes.DataSourcePAGVPNRoutes(), "jamfplatform_security_cloud_ztna_shared_gateways", "data source"),
+					"jsc_pag_apptemplates":    deprecate(pagapptemplates.DataSourcePAGAppTemplates(), "jamfplatform_security_cloud_ztna_predefined_apps", "data source"),
+					"jsc_pag_ztnaapp":         deprecate(pagztnaapp.DataSourcePAGZTNAApp(), "jamfplatform_security_cloud_ztna_apps", "data source"),
+					"jsc_categories":          deprecate(categories.DataSourceCategories(), "jamfplatform_security_cloud_content_categories", "data source"),
+					"jsc_groups":              deprecate(groups.DataSourceGroups(), "jamfplatform_security_cloud_device_groups", "data source"),
+					"jsc_hostnamemapping":     deprecate(hostnamemapping.DataSourceHostnameMapping(), "jamfplatform_security_cloud_dns_hostname_mappings", "data source"),
+					"jsc_hostnamemappings":    deprecate(hostnamemapping.DataSourceHostnameMappings(), "jamfplatform_security_cloud_dns_hostname_mappings", "data source"),
 					"jsc_idp_connection":      idp.DataSourceIdpConnection(),
 					"jsc_entra_idps":          entraidp.DataSourceEntraIdps(),
-					"jsc_access_policies":     ztnaapp.DataSourceAccessPolicies(),
-					"jsc_app_template":        ztnaapp.DataSourceAppTemplate(),
+					"jsc_access_policies":     deprecate(ztnaapp.DataSourceAccessPolicies(), "jamfplatform_security_cloud_ztna_apps", "data source"),
+					"jsc_app_template":        deprecate(ztnaapp.DataSourceAppTemplate(), "jamfplatform_security_cloud_ztna_predefined_apps", "data source"),
 					"jsc_activation_profiles": activationprofiles.DataSourceActivationProfiles(),
 				},
 				ConfigureFunc: providerConfigure,
@@ -175,4 +175,17 @@ func GetClientPassword(d *schema.ResourceData) (string, error) {
 		}
 	}
 	return password, nil
+}
+
+// deprecate marks r as deprecated in favour of the equivalent in the jamf/jamfplatform provider.
+func deprecate(r *schema.Resource, replacement, kind string, notes ...string) *schema.Resource {
+	r.DeprecationMessage = fmt.Sprintf(
+		"This %s is deprecated and will be removed in a future release. "+
+			"Use the %s %s in the jamf/jamfplatform provider instead "+
+			"(https://registry.terraform.io/providers/jamf/jamfplatform/latest/docs).",
+		kind, kind, replacement)
+	for _, n := range notes {
+		r.DeprecationMessage += " " + n
+	}
+	return r
 }
